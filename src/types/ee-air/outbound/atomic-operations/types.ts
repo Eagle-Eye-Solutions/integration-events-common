@@ -111,6 +111,8 @@ export type ProductAttributes = {
   totalUnitCostAfterDiscount: number;
   totalUnitCost: number;
   itemUnitCount: number;
+  /** Only set on the trailing summary row that replaces items cut by the basket cap. */
+  omittedItemCount?: number;
 };
 
 export type PurchaseAttributes = {
