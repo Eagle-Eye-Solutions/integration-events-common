@@ -33,7 +33,19 @@ export async function connector(appConfig: ApplicationConfig) {
 
   app.set('appConfig', appConfig);
 
-  app.use(express.json({limit: env.JSON_BODY_LIMIT}));
+  // The first parser to see a request wins, so only the routes that carry
+  // whole events get a larger limit; every other route keeps Express's 100kb
+  // default. (The AIR route is authenticated by the connector key in its
+  // handler, i.e. after parsing, so its limit is deliberately modest.)
+  app.use(
+    `/out/${appConfig.configPlatform.toLowerCase()}/:connectorId`,
+    express.json({limit: env.EE_AIR_EVENT_BODY_LIMIT}),
+  );
+  app.use(
+    appConfig.routes.internal.path,
+    express.json({limit: env.INTERNAL_MESSAGE_BODY_LIMIT}),
+  );
+  app.use(express.json());
 
   // External requests coming from EE AIR - we take the eesEventId from the
   // request body headers.
