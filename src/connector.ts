@@ -8,6 +8,7 @@ import {
 } from './handlers';
 import {isGoogleCloudRun, requireGoogleJwt} from './platform';
 import {httpLogger} from './logger';
+import {env} from './env';
 import {v4 as uuidv4} from 'uuid';
 import {
   createExternalInboundNrMiddleware,
@@ -32,7 +33,7 @@ export async function connector(appConfig: ApplicationConfig) {
 
   app.set('appConfig', appConfig);
 
-  app.use(express.json());
+  app.use(express.json({limit: env.JSON_BODY_LIMIT}));
 
   // External requests coming from EE AIR - we take the eesEventId from the
   // request body headers.
