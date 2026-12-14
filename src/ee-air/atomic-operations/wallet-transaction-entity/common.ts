@@ -32,10 +32,12 @@ function mapProduct(product: ProductAttributes): ProductAttributes {
   };
 }
 
-// One synthetic line standing in for the omitted items: quantity 1 at the
-// combined value, so summing price x quantity over the list still gives the
-// real basket value. Real baskets don't always carry totalUnitCost, so fall
-// back to unit cost x count.
+// One synthetic line standing in for the omitted items: quantity is the
+// number of items it replaces, at their average price, so summing quantity
+// gives the item count of the basket and summing price x quantity still
+// gives its value. The exact combined value is in totalUnitCost. Real
+// baskets don't always carry totalUnitCost, so fall back to unit cost x
+// count.
 function summariseOmittedProducts(
   omitted: ProductAttributes[],
 ): ProductAttributes {
@@ -53,10 +55,10 @@ function summariseOmittedProducts(
   return {
     upc: TRUNCATED_ITEMS_UPC,
     description: `+${omitted.length} more items (not itemised)`,
-    itemUnitCost: round(listValue),
+    itemUnitCost: round(listValue / omitted.length),
     totalUnitCostAfterDiscount: round(valueAfterDiscount),
     totalUnitCost: round(listValue),
-    itemUnitCount: 1,
+    itemUnitCount: omitted.length,
     omittedItemCount: omitted.length,
   };
 }

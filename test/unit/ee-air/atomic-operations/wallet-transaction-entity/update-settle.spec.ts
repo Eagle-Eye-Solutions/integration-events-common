@@ -63,7 +63,7 @@ describe('getTransactionAttributesFromWalletTransactionEntityUpdate', () => {
       expect.objectContaining({
         upc: 'ee_truncated_items',
         description: '+30 more items (not itemised)',
-        itemUnitCount: 1,
+        itemUnitCount: 30,
         omittedItemCount: 30,
       }),
     );

@@ -81,10 +81,11 @@ describe('mapBasketProducts', () => {
     expect(result[MAX_BASKET_PRODUCTS - 1]).toEqual({
       upc: TRUNCATED_ITEMS_UPC,
       description: '+30 more items (not itemised)',
-      itemUnitCost: 3000,
+      // quantity is the number of items replaced, at their average price
+      itemUnitCost: 100,
       totalUnitCostAfterDiscount: 2700,
       totalUnitCost: 3000,
-      itemUnitCount: 1,
+      itemUnitCount: 30,
       omittedItemCount: 30,
     });
   });
@@ -107,7 +108,7 @@ describe('mapBasketProducts', () => {
     );
   });
 
-  it('keeps summed price x quantity equal to the real basket value', () => {
+  it('keeps summed price x quantity, and summed quantity, equal to the real basket', () => {
     const contents = makeItems(79);
 
     const result = mapBasketProducts(contents);
@@ -115,6 +116,9 @@ describe('mapBasketProducts', () => {
     const total = (items: ProductAttributes[]) =>
       items.reduce((sum, p) => sum + p.itemUnitCost * p.itemUnitCount, 0);
     expect(total(result)).toEqual(total(contents));
+    expect(result.reduce((sum, p) => sum + p.itemUnitCount, 0)).toEqual(
+      contents.reduce((sum, p) => sum + p.itemUnitCount, 0),
+    );
   });
 
   it('falls back to unit cost x count when items carry no totalUnitCost (as in real POS data)', () => {
@@ -129,6 +133,8 @@ describe('mapBasketProducts', () => {
 
     // 11 omitted x (50 x 2)
     expect(summary.omittedItemCount).toBe(11);
+    expect(summary.itemUnitCount).toBe(11);
+    expect(summary.itemUnitCost).toBe(100);
     expect(summary.totalUnitCost).toBe(1100);
     expect(summary.totalUnitCostAfterDiscount).toBe(1100);
   });
